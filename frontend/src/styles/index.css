@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+body {
+  @apply min-h-screen bg-mist font-sans text-ink antialiased transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100;
+  background-image:
+    radial-gradient(circle at top, rgba(217, 119, 87, 0.08), transparent 28%),
+    radial-gradient(circle at bottom right, rgba(37, 67, 54, 0.1), transparent 22%);
+}
+
+#root {
+  @apply min-h-screen;
+}
+
+.panel {
+  @apply rounded-3xl border border-white/60 bg-white/80 shadow-card backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/80;
+}
+
+.button-primary {
+  @apply inline-flex items-center justify-center rounded-full bg-pine px-5 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-emerald-900 dark:bg-accent dark:hover:bg-orange-500;
+}
+
+.button-secondary {
+  @apply inline-flex items-center justify-center rounded-full border border-pine/20 bg-white px-5 py-3 text-sm font-semibold text-pine transition hover:-translate-y-0.5 hover:border-pine/40 dark:border-white/10 dark:bg-slate-900 dark:text-white;
+}
+
+.input {
+  @apply w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-accent focus:ring-4 focus:ring-orange-100 dark:border-slate-800 dark:bg-slate-950 dark:focus:ring-orange-950;
+}
+
+.soft-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(37, 67, 54, 0.35) transparent;
+}
+
+.soft-scrollbar::-webkit-scrollbar {
+  width: 10px;
+}
+
+.soft-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.soft-scrollbar::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: rgba(37, 67, 54, 0.28);
+  background-clip: padding-box;
+}
+
+.dark .soft-scrollbar {
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+.dark .soft-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  background-clip: padding-box;
+}

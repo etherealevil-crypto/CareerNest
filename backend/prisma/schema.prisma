@@ -1,0 +1,175 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  EMPLOYER
+  ADMIN
+}
+
+enum VacancyStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+  PENDING_REVIEW
+}
+
+enum ApplicationStatus {
+  APPLIED
+  REVIEWING
+  INTERVIEW
+  OFFER
+  REJECTED
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  HYBRID
+  REMOTE
+  INTERNSHIP
+}
+
+model User {
+  id             String         @id @default(cuid())
+  role           Role           @default(USER)
+  email          String         @unique
+  passwordHash   String
+  fullName       String
+  headline       String?
+  bio            String?
+  country        String?
+  city           String?
+  avatarUrl      String?
+  phoneCountryCode String?
+  phone          String?
+  skills         String[]
+  theme          String         @default("light")
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  companies      Company[]
+  resumes        Resume[]
+  applications   Application[]
+  favorites      Favorite[]
+  adminLogs      AdminLog[]
+  sentSupportMessages     SupportMessage[] @relation("SupportMessageSender")
+  receivedSupportMessages SupportMessage[] @relation("SupportMessageRecipient")
+}
+
+model Company {
+  id          String    @id @default(cuid())
+  ownerId     String
+  owner       User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name        String
+  description String
+  logoUrl     String?
+  website     String?
+  city        String?
+  size        String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  vacancies   Vacancy[]
+}
+
+model Vacancy {
+  id              String          @id @default(cuid())
+  companyId       String
+  company         Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  title           String
+  description     String
+  salaryFrom      Int?
+  salaryTo        Int?
+  city            String?
+  employmentType  EmploymentType
+  experienceLevel String?
+  skills          String[]
+  isRemote        Boolean         @default(false)
+  status          VacancyStatus   @default(PENDING_REVIEW)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  internship      Internship?
+  applications    Application[]
+  favorites       Favorite[]
+}
+
+model Internship {
+  id             String   @id @default(cuid())
+  vacancyId      String   @unique
+  vacancy        Vacancy  @relation(fields: [vacancyId], references: [id], onDelete: Cascade)
+  isPaid         Boolean  @default(false)
+  durationMonths Int?
+  schedule       String?
+  startDate      DateTime?
+  mentorSupport  Boolean  @default(true)
+}
+
+model Resume {
+  id         String        @id @default(cuid())
+  userId     String
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title      String
+  fileUrl    String
+  summary    String?
+  isPrimary  Boolean       @default(false)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  applications Application[]
+}
+
+model Application {
+  id          String            @id @default(cuid())
+  userId      String
+  vacancyId   String
+  resumeId    String?
+  coverLetter String?
+  status      ApplicationStatus @default(APPLIED)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vacancy     Vacancy           @relation(fields: [vacancyId], references: [id], onDelete: Cascade)
+  resume      Resume?           @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, vacancyId])
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  vacancyId String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vacancy   Vacancy  @relation(fields: [vacancyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, vacancyId])
+}
+
+model AdminLog {
+  id         String   @id @default(cuid())
+  adminId    String
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+  admin      User     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+}
+
+model SupportMessage {
+  id          String   @id @default(cuid())
+  senderId    String
+  recipientId String
+  content     String
+  readAt      DateTime?
+  createdAt   DateTime @default(now())
+  sender      User     @relation("SupportMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient   User     @relation("SupportMessageRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([senderId, recipientId, createdAt])
+  @@index([recipientId, readAt])
+}
